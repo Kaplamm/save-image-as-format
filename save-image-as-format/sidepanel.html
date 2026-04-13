@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save Image As Format</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0d0d11;
+      --surface:     #15151b;
+      --surface-2:   #1c1c24;
+      --border:      #26262f;
+      --border-2:    #32323e;
+      --text:        #eaeaf5;
+      --text-2:      #7a7a96;
+      --text-3:      #50506a;
+      --accent:      #4f80f0;
+      --accent-glow: rgba(79,128,240,0.15);
+      --accent-dim:  rgba(79,128,240,0.08);
+      --green:       #32d17e;
+      --green-bg:    rgba(50,209,126,0.07);
+      --green-bd:    rgba(50,209,126,0.18);
+      --amber:       #f0a44f;
+      --purple:      #a374f5;
+      --gray:        #6e6e80;
+      --r:           10px;
+      --r-sm:        7px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                   'Inter', 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ────────────────────────────────────────────── */
+    .header {
+      padding: 18px 18px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #12121a 0%, var(--bg) 100%);
+    }
+
+    .header-icon {
+      width: 36px; height: 36px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-icon svg { width: 18px; height: 18px; }
+
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 1px;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Segment control (tabs) ────────────────────────────── */
+    .tab-wrap {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: none;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+      letter-spacing: 0.01em;
+    }
+
+    .tab:hover { color: var(--text); }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* ── Scroll body ───────────────────────────────────────── */
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 24px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-2) transparent;
+    }
+
+    .panel-body::-webkit-scrollbar { width: 4px; }
+    .panel-body::-webkit-scrollbar-thumb {
+      background: var(--border-2);
+      border-radius: 99px;
+    }
+
+    /* ── Pages ─────────────────────────────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── Card ──────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+
+    /* ── Steps ─────────────────────────────────────────────── */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step:last-child { border-bottom: none; padding-bottom: 0; }
+    .step:first-child { padding-top: 0; }
+
+    .step-num {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-glow);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .step-text strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ── Format grid ───────────────────────────────────────── */
+    .format-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .format-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 13px 10px 11px;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .format-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 99px 99px 0 0;
+      opacity: 0.8;
+    }
+
+    .format-card.f-png::before  { background: var(--accent); }
+    .format-card.f-jpeg::before { background: var(--amber); }
+    .format-card.f-webp::before { background: var(--purple); }
+    .format-card.f-bmp::before  { background: var(--gray); }
+
+    .format-card:hover {
+      border-color: var(--border-2);
+      background: #222230;
+    }
+
+    .fmt-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
+
+    .format-card.f-png  .fmt-name { color: var(--accent); }
+    .format-card.f-jpeg .fmt-name { color: var(--amber); }
+    .format-card.f-webp .fmt-name { color: var(--purple); }
+    .format-card.f-bmp  .fmt-name { color: var(--gray); }
+
+    .fmt-desc {
+      font-size: 10px;
+      color: var(--text-3);
+      margin-top: 4px;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Privacy badge ─────────────────────────────────────── */
+    .privacy {
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+      border-radius: var(--r-sm);
+      padding: 11px 13px;
+      font-size: 12px;
+      color: var(--green);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      line-height: 1.5;
+    }
+
+    .privacy-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+    .privacy strong { font-weight: 600; }
+
+    /* ── Settings ──────────────────────────────────────────── */
+    .field { margin-bottom: 0; }
+
+    .field + .field {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    /* Slider */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 3px;
+      background: var(--border-2);
+      border-radius: 99px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+      transition: box-shadow 0.15s;
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--accent-dim);
+    }
+
+    .slider-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Text input */
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      margin-top: 8px;
+    }
+
+    input[type="text"]::placeholder { color: var(--text-3); }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    /* Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .toggle-left { flex: 1; }
+
+    .switch {
+      position: relative;
+      width: 40px; height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: var(--border-2);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: 1px solid var(--border);
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 16px; height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s cubic-bezier(.34,1.3,.64,1);
+      pointer-events: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .switch input:checked ~ .switch-thumb { transform: translateX(18px); }
+
+    /* Save button */
+    .save-btn {
+      width: 100%;
+      padding: 10px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--r-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: 0.01em;
+      margin-top: 12px;
+    }
+
+    .save-btn:hover { opacity: 0.9; }
+    .save-btn:active { transform: scale(0.98); }
+
+    /* Toast */
+    .toast {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--green);
+      margin-top: 10px;
+      min-height: 18px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Version footer */
+    .footer {
+      padding: 10px 16px 14px;
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--text-3);
+      border-top: 1px solid var(--border);
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-icon">
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="13" width="16" height="2.5" rx="1.25" fill="#4f80f0"/>
+      <path d="M10 2 L10 11" stroke="#4f80f0" stroke-width="2" stroke-linecap="round"/>
+      <path d="M6.5 8 L10 12 L13.5 8" stroke="#4f80f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>Save Image As Format</h1>
+    <p>v1.0.0 &nbsp;·&nbsp; Zero tracking &nbsp;·&nbsp; Local only</p>
+  </div>
+</div>
+
+<!-- Segment tabs -->
+<div class="tab-wrap">
+  <div class="tabs">
+    <button class="tab active" data-tab="info">How to Use</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="panel-body">
+
+  <!-- ── INFO ──────────────────────────────────────────────── -->
+  <div class="page active" id="page-info">
+
+    <div class="card">
+      <div class="card-title">Instructions</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Right-click any image on a webpage</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">Hover over <strong>"Save Image As Format"</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Select your output format — the file downloads instantly</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Supported Formats</div>
+      <div class="format-grid">
+        <div class="format-card f-png">
+          <div class="fmt-name">PNG</div>
+          <div class="fmt-desc">Lossless · transparency</div>
+        </div>
+        <div class="format-card f-jpeg">
+          <div class="fmt-name">JPEG</div>
+          <div class="fmt-desc">Compressed · photos</div>
+        </div>
+        <div class="format-card f-webp">
+          <div class="fmt-name">WebP</div>
+          <div class="fmt-desc">Modern · smallest size</div>
+        </div>
+        <div class="format-card f-bmp">
+          <div class="fmt-name">BMP</div>
+          <div class="fmt-desc">Uncompressed · classic</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="privacy">
+      <div class="privacy-icon">🔒</div>
+      <div>
+        <strong>Privacy first.</strong> No external servers, no analytics, no telemetry.
+        Your images are processed locally and never leave your browser.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── SETTINGS ──────────────────────────────────────────── -->
+  <div class="page" id="page-settings">
+
+    <div class="card">
+      <div class="card-title">Image Quality</div>
+
+      <div class="field">
+        <div class="field-label">JPEG Quality</div>
+        <div class="field-hint">85–95 is ideal for most photos. Lower = smaller file.</div>
+        <div class="slider-row">
+          <input type="range" id="jpegQuality" min="1" max="100" value="92">
+          <span class="slider-val" id="jpegQualityVal">92%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">WebP Quality</div>
+        <div class="field-hint">WebP achieves better compression than JPEG at equal quality.</div>
+        <div class="slider-row">
+          <input type="range" id="webpQuality" min="1" max="100" value="90">
+          <span class="slider-val" id="webpQualityVal">90%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Download Behavior</div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <div class="toggle-left">
+            <div class="field-label">Always show Save dialog</div>
+            <div class="field-hint">Choose a location for every download instead of auto-saving.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="alwaysPrompt">
+            <div class="switch-track"></div>
+            <div class="switch-thumb"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Filename Prefix&nbsp; <span style="font-weight:400;color:var(--text-3)">optional</span></div>
+        <div class="field-hint">Prepended to every saved filename.</div>
+        <input type="text" id="filenamePrefix" placeholder="e.g.  saved_" maxlength="40">
+      </div>
+    </div>
+
+    <button class="save-btn" id="saveBtn">Save Settings</button>
+    <div class="toast" id="toast">
+      <span>✓</span><span>Settings saved</span>
+    </div>
+
+  </div>
+
+</div><!-- /panel-body -->
+
+<!-- Footer -->
+<div class="footer">Save Image As Format &nbsp;·&nbsp; Open source &nbsp;·&nbsp; No tracking</div>
+
+<script src="sidepanel.js"></script>
+</body>
+</html>
